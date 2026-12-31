@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Araç Ekranı</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; background:linear-gradient(135deg,#101a33,#2a1b45 55%,#0b0d14); color:#fff; font-family:system-ui,sans-serif; }
+  nav { width:116px; flex:none; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; align-items:center; gap:16px; padding:16px 0; background:#000b; }
+  #saat { font-size:28px; font-weight:700; }
+  #dock { flex:1; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+  main { flex:1; padding:28px; }
+  #tarih { color:#cbd2e0; font-size:18px; margin-bottom:28px; }
+  #izgara { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:32px 18px; }
+  .uyg { position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; color:#fff; text-decoration:none; font-size:18px; text-align:center; }
+  .ikon { width:112px; height:112px; border-radius:26px; display:flex; align-items:center; justify-content:center; font-size:48px; font-weight:700; box-shadow:0 8px 20px #0007; }
+  .ikon svg { width:60%; height:60%; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #dock .ikon { width:72px; height:72px; border-radius:18px; font-size:30px; }
+  .uyg:active .ikon, #dock a:active { transform:scale(.93); }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; border-radius:14px; padding:12px 14px; background:#ffffff22; font-size:16px; }
+  .sil { display:none; position:absolute; top:-10px; right:8px; background:#c0262dee; }
+  .duzen .sil { display:block; }
+  form { display:none; gap:12px; flex-wrap:wrap; margin-top:32px; }
+  .duzen form { display:flex; }
+  input { font:inherit; font-size:20px; padding:14px; border-radius:12px; border:1px solid #fff4; background:#0008; color:#fff; flex:1; min-width:220px; }
+  .ikon { position:relative; overflow:hidden; box-shadow:0 12px 24px #0009, inset 0 2px 1px #fff7, inset 0 -6px 12px #0004; }
+  .ikon::after { content:""; position:absolute; left:0; right:0; top:0; height:48%; background:linear-gradient(#ffffff55,#ffffff08); border-radius:0 0 50% 50% / 0 0 22% 22%; pointer-events:none; }
+  .ikon svg { stroke-width:2.2; filter:drop-shadow(0 3px 3px #0006); }
+  main { display:flex; flex-direction:column; min-height:100vh; }
+  #pano { flex:1; display:grid; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:18px; min-height:520px; animation:ac .25s ease; }
+  .kart { border-radius:26px; overflow:hidden; background:#ffffff17; border:1px solid #ffffff1f; }
+  #harita { grid-row:span 2; }
+  #harita iframe { width:100%; height:100%; border:0; }
+  .bilgi { display:flex; flex-direction:column; justify-content:center; padding:22px; gap:8px; color:#fff; text-decoration:none; }
+  #derece { font-size:56px; font-weight:700; }
+  .bilgi small { font-size:17px; color:#cbd2e0; }
+  .bilgi b { font-size:26px; }
+  #uygulamalar { animation:ac .25s ease; }
+  [hidden] { display:none !important; }
+  @keyframes ac { from { opacity:0; transform:scale(.96); } }
+  #gecis { width:72px; height:72px; border-radius:18px; font-size:34px; padding:0; }
+  @media (max-width:800px) { #pano { grid-template-columns:1fr; grid-template-rows:320px auto auto; } #harita { grid-row:auto; } }
+  .ikon, .kart, nav, #gecis { -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); }
+  .ikon { border:1px solid #ffffff55; }
+  .kart { background:#ffffff1c; border-color:#ffffff3a; box-shadow:0 12px 32px #0006, inset 0 1px 0 #ffffff40; }
+  nav { background:#ffffff12; border-right:1px solid #ffffff26; }
+  .ikon img { width:64%; height:64%; object-fit:contain; filter:drop-shadow(0 3px 5px #0006); }
+  body { background:radial-gradient(circle at 20% 20%,#2f6df6aa,transparent 45%), radial-gradient(circle at 80% 30%,#c044d8aa,transparent 45%), radial-gradient(circle at 55% 90%,#0fb5a8aa,transparent 45%), #0b0d18; background-attachment:fixed; }
+</style>
+</head>
+<body>
+<nav>
+  <div id="saat"></div>
+  <div id="dock"></div>
+  <button id="gecis" aria-label="Pano ve uygulamalar arasında geçiş">▦</button>
+  <button id="duzenle">Düzenle</button>
+</nav>
+<main>
+<div id="tarih"></div>
+<section id="pano">
+  <div class="kart" id="harita"><iframe title="Harita" src="https://maps.google.com/maps?q=%C4%B0stanbul&z=11&hl=tr&output=embed"></iframe></div>
+  <a class="kart bilgi" href="https://www.mgm.gov.tr" rel="noopener"><small id="yer">İstanbul</small><span id="derece">–</span><small>Hava durumu</small></a>
+  <a class="kart bilgi" href="https://open.spotify.com" rel="noopener"><small>Müzik</small><b>Spotify'ı aç</b></a>
+</section>
+<section id="uygulamalar" hidden>
+<div id="izgara"></div>
+<form id="ekle">
+  <input id="ad" placeholder="Uygulama adı" required>
+  <input id="adres" placeholder="Web adresi (ör. netflix.com)" required>
+  <button>Ekle</button>
+  <button type="button" id="sifirla">Varsayılana dön</button>
+</form>
+</section>
+</main>
+<script>
+const VARSAYILAN = [
+  ["Google Haritalar","https://maps.google.com","#1a73e8"],
+  ["Waze","https://www.waze.com/live-map","#0891b2"],
+  ["ŞarjBul","https://taylanaksongur.github.io/sarjbul/","#15803d"],
+  ["Spotify","https://open.spotify.com","#168d40"],
+  ["YouTube Music","https://music.youtube.com","#b91c1c"],
+  ["YouTube","https://www.youtube.com","#dc2626"],
+  ["WhatsApp","https://web.whatsapp.com","#128c7e"],
+  ["Hava Durumu","https://www.mgm.gov.tr","#4f46e5"]
+];
+const ANAHTAR = "aracEkrani";
+let liste = VARSAYILAN.slice();
+try { const k = JSON.parse(localStorage.getItem(ANAHTAR)); if (Array.isArray(k)) liste = k; } catch (e) {}
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(liste)); } catch (e) {} };
+const izgara = document.getElementById("izgara");
+
+const CIZIM = {
+  "Google Haritalar":'<path d="M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0C19 14.500 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  "Waze":'<path d="M3 11l18-8-8 18-2.5-7.500z"/>',
+  "ŞarjBul":'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  "Spotify":'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  "YouTube Music":'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+  "YouTube":'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>',
+  "WhatsApp":'<path d="M21 11.500a8.500 8.500 0 0 1-12.5 7.5L3 21l2-5.500A8.500 8.500 0 1 1 21 11.500z"/>',
+  "Hava Durumu":'<path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.500 1.500A3.300 3.300 0 0 1 18 18z"/>'
+};
+function ikon(ad, renk) {
+  const d = document.createElement("span");
+  d.className = "ikon"; d.style.background = renk;
+  d.style.background = "color-mix(in srgb, " + renk + " 35%, #ffffff1f)";
+  if (Object.hasOwn(CIZIM, ad)) d.innerHTML = '<svg viewBox="0 0 24 24">' + CIZIM[ad] + '</svg>';
+  else d.textContent = ad.charAt(0).toLocaleUpperCase("tr-TR");
+  // Sitenin kendi simgesi; yüklenemezse çizim kalır. ŞarjBul kişisel sayfa olduğu için çizimle kalır.
+  if (ad !== "ŞarjBul") {
+    const adres = (liste.find(x => x[0] === ad) || [])[1];
+    if (adres) {
+      const img = new Image();
+      img.alt = "";
+      img.onload = () => { if (img.naturalWidth > 16) d.replaceChildren(img); };
+      img.src = "https://www.google.com/s2/favicons?sz=128&domain_url=" + encodeURIComponent(new URL(adres).origin);
+    }
+  }
+  return d;
+}
+function baglanti(adres) {
+  const a = document.createElement("a");
+  a.href = adres; a.rel = "noopener";
+  a.target = window.top === window ? "_self" : "_blank";
+  return a;
+}
+function ciz() {
+  const dock = document.getElementById("dock");
+  izgara.textContent = ""; dock.textContent = "";
+  liste.forEach(([ad, adres, renk], i) => {
+    const a = baglanti(adres); a.className = "uyg";
+    a.append(ikon(ad, renk), ad);
+    const sil = document.createElement("button");
+    sil.className = "sil"; sil.textContent = "Sil";
+    sil.onclick = e => { e.preventDefault(); liste.splice(i, 1); kaydet(); ciz(); };
+    a.appendChild(sil);
+    izgara.appendChild(a);
+    if (i < 3) { const k = baglanti(adres); k.title = ad; k.appendChild(ikon(ad, renk)); dock.appendChild(k); }
+  });
+}
+document.getElementById("duzenle").onclick = e => {
+  e.target.textContent = document.body.classList.toggle("duzen") ? "Bitti" : "Düzenle";
+};
+document.getElementById("ekle").onsubmit = e => {
+  e.preventDefault();
+  const ad = document.getElementById("ad").value.trim();
+  let adres = document.getElementById("adres").value.trim();
+  if (!ad || !adres) return;
+  if (!/^https?:\/\//i.test(adres)) adres = "https://" + adres;
+  liste.push([ad, adres, "#374151"]); kaydet(); ciz(); e.target.reset();
+};
+document.getElementById("sifirla").onclick = () => { liste = VARSAYILAN.slice(); kaydet(); ciz(); };
+function saat() {
+  const d = new Date();
+  document.getElementById("saat").textContent = d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
+  document.getElementById("tarih").textContent = d.toLocaleDateString("tr-TR", {weekday:"long", day:"numeric", month:"long"});
+}
+const pano = document.getElementById("pano"), uyg = document.getElementById("uygulamalar");
+function goster(panoMu) {
+  pano.hidden = !panoMu; uyg.hidden = panoMu;
+  document.getElementById("gecis").textContent = panoMu ? "▦" : "⌂";
+  document.getElementById("duzenle").hidden = panoMu;
+}
+document.getElementById("gecis").onclick = () => goster(pano.hidden);
+goster(true);
+document.querySelectorAll("a.bilgi").forEach(a => a.target = window.top === window ? "_self" : "_blank");
+function hava(en, boy) {
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${en}&longitude=${boy}&current=temperature_2m`)
+    .then(r => r.json()).then(j => document.getElementById("derece").textContent = Math.round(j.current.temperature_2m) + "°")
+    .catch(() => {});
+}
+hava(41.01, 28.98);
+navigator.geolocation?.getCurrentPosition(p => {
+  const {latitude:en, longitude:boy} = p.coords;
+  document.querySelector("#harita iframe").src = `https://maps.google.com/maps?q=${en},${boy}&z=14&hl=tr&output=embed`;
+  document.getElementById("yer").textContent = "Bulunduğun yer";
+  hava(en, boy);
+}, () => {});
+saat(); setInterval(saat, 10000); ciz();
+</script>
+</body>
+</html>
